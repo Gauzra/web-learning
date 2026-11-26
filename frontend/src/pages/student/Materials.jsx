@@ -7,6 +7,14 @@ export default function Materials() {
     const [materials, setMaterials] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
+    const [expandedDescriptions, setExpandedDescriptions] = useState({});
+
+    const toggleDescription = (materialId) => {
+        setExpandedDescriptions((previous) => ({
+            ...previous,
+            [materialId]: !previous[materialId]
+        }));
+    };
 
     useEffect(() => {
         const token = localStorage.getItem('token');
@@ -34,7 +42,7 @@ export default function Materials() {
             {loading ? <div className="student-page-empty">Memuat materi...</div>
                 : materials.length === 0 ? <div className="student-page-empty">Belum ada materi yang diterbitkan oleh dosen.</div>
                     : <div className="student-material-grid">{materials.map((material) => (
-                        <Link key={material.id} to={`/materi/${material.id}`} className="student-material-card">
+                        <article key={material.id} className="student-material-card">
                             {material.theme_image_url && (
                                 <div className="student-material-image">
                                     <img src={material.theme_image_url} alt={material.title} loading="lazy" />
@@ -42,10 +50,22 @@ export default function Materials() {
                             )}
                             <span>Bab {material.chapter_order}</span>
                             <h2>{material.title}</h2>
-                            <p>{material.description || 'Belum ada deskripsi materi.'}</p>
+                            <div className="student-material-description">
+                                <p className={expandedDescriptions[material.id] ? '' : 'is-collapsed'}>
+                                    {material.description || 'Belum ada deskripsi materi.'}
+                                </p>
+                                <button
+                                    type="button"
+                                    className="student-material-description-toggle"
+                                    aria-expanded={Boolean(expandedDescriptions[material.id])}
+                                    onClick={() => toggleDescription(material.id)}
+                                >
+                                    {expandedDescriptions[material.id] ? 'Sembunyikan' : 'Selengkapnya'}
+                                </button>
+                            </div>
                             <small>{material.file_count} dokumen · {material.video_count} video · {material.exercise_count} latihan</small>
-                            <strong>Buka materi</strong>
-                        </Link>
+                            <Link to={`/materi/${material.id}`} className="student-material-open">Buka materi</Link>
+                        </article>
                     ))}</div>}
         </div>
     );

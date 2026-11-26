@@ -107,7 +107,7 @@ CREATE TABLE questions (
 );
 -- =====================================================
 -- QUESTION OPTIONS
--- Pilihan A, B, C, D
+-- Pilihan A, B, C, D, E
 -- =====================================================
 CREATE TABLE question_options (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

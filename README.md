@@ -260,7 +260,7 @@ Database `smartfin` terdiri dari tabel-tabel berikut (`schema.sql`):
 | `material_videos` | Video materi (youtube / url / upload) |
 | `exercises` | Latihan yang dimiliki suatu materi |
 | `questions` | Soal pilihan ganda hasil parsing |
-| `question_options` | Pilihan jawaban A–D |
+| `question_options` | Pilihan jawaban A–E |
 | `exercise_attempts` | Riwayat pengerjaan mahasiswa + skor |
 | `exercise_answers` | Jawaban mahasiswa per soal |
 | `exercise_documents` | Dokumen sumber soal + teks hasil ekstraksi (migrasi 001) |
@@ -339,7 +339,7 @@ Semua endpoint (kecuali `register`, `login`, dan `health`) memerlukan header `Au
 ### Ekstraksi Soal Otomatis dari Dokumen
 Dosen dapat mengunggah dokumen soal (PDF/DOCX) dan sistem secara otomatis:
 1. Mengekstrak teks dokumen (mammoth untuk DOCX, pdf-parse untuk PDF).
-2. Mem-parse soal pilihan ganda dengan `questionParser.js` — mendukung format `1. Pertanyaan`, `1) Pertanyaan`, `Soal 1:`, serta pilihan `A.`, `A)`, `(A)`, termasuk daftar bernomor datar.
+2. Mem-parse soal pilihan ganda dengan `questionParser.js` — mendukung format `1. Pertanyaan`, `1) Pertanyaan`, `Soal 1:`, serta lima pilihan A–E dengan format `A.`, `A)`, `(A)`, termasuk daftar bernomor datar.
 3. Menyimpan soal beserta pilihan jawaban ke database.
 4. Soal dapat di-parse ulang (`/reparse`) kapan saja tanpa mengunggah ulang.
 5. Kunci jawaban ditentukan secara manual oleh dosen sebelum latihan diterbitkan; sistem memastikan semua soal memiliki kunci jawaban sebelum publikasi.

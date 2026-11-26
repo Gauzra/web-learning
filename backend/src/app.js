@@ -16,6 +16,16 @@ app.use(express.json());
 
 app.use(
     '/uploads',
+    (req, res, next) => {
+        if (path.extname(req.path).toLowerCase() === '.docx') {
+            return res.status(403).json({
+                success: false,
+                message: 'Unduhan file Word tidak tersedia'
+            });
+        }
+
+        next();
+    },
     express.static(
         path.join(process.cwd(), 'uploads')
     )

@@ -1,6 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import './MaterialDetail.css';
+const getMaterialParagraphs = (text) => (text || '')
+    .replace(/\r/g, '')
+    .split(/\n\s*\n+/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean);
 const api = 'http://localhost:5000';
 const fileUrl = (path) => `${api}/${path.replace(/\\/g, '/').replace(/^.*?(uploads\/)/i, '$1')}`;
 const youtubeUrl = (url) => { try { const parsed = new URL(url); const id = parsed.hostname === 'youtu.be' ? parsed.pathname.slice(1) : parsed.searchParams.get('v'); return id ? `https://www.youtube.com/embed/${id}` : url; } catch { return url; } };
@@ -27,16 +32,28 @@ export default function MaterialDetail() {
                 <div key={file.id} className="student-reading-container">
                     <div className="student-reading-header">
                         <strong>{file.original_name}</strong>
-                        <a href={fileUrl(file.file_path)} target="_blank" rel="noreferrer" className="student-download-btn">Unduh File Asli ({file.file_type.toUpperCase()})</a>
+                        {file.file_type?.toLowerCase() === 'docx' ? (
+                            <span className="student-download-btn" aria-label="File Word tidak tersedia untuk diunduh">
+                                File Word tidak dapat diunduh
+                            </span>
+                        ) : (
+                            <a href={fileUrl(file.file_path)} target="_blank" rel="noreferrer" className="student-download-btn">
+                                Unduh File Asli ({file.file_type.toUpperCase()})
+                            </a>
+                        )}
                     </div>
                     {file.extracted_text ? (
                         <div className="student-reading-content">
-                            {file.extracted_text.split('\n').map((paragraph, idx) => (
-                                paragraph.trim() ? <p key={idx}>{paragraph}</p> : <br key={idx} />
+                            {getMaterialParagraphs(file.extracted_text).map((paragraph, idx) => (
+                                <p key={idx}>{paragraph}</p>
                             ))}
                         </div>
                     ) : (
-                        <p className="student-detail-empty" style={{marginTop: '15px'}}>Tidak ada teks yang diekstrak. Silakan unduh dokumen aslinya.</p>
+                        <p className="student-detail-empty" style={{marginTop: '15px'}}>
+                            {file.file_type?.toLowerCase() === 'docx'
+                                ? 'Isi dokumen Word belum dapat ditampilkan.'
+                                : 'Tidak ada teks yang diekstrak. Silakan unduh dokumen aslinya.'}
+                        </p>
                     )}
                 </div>
             )) : <p className="student-detail-empty">Belum ada dokumen materi.</p>}

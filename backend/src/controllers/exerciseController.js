@@ -514,8 +514,8 @@ async function updateCorrectAnswer(req, res) {
         const { id: exerciseId, questionId } = req.params;
         const correctOption = String(req.body?.correct_option || '').trim().toUpperCase();
 
-        if (!['A', 'B', 'C', 'D'].includes(correctOption)) {
-            return res.status(400).json({ success: false, message: 'Jawaban benar harus berupa pilihan A, B, C, atau D' });
+        if (!['A', 'B', 'C', 'D', 'E'].includes(correctOption)) {
+            return res.status(400).json({ success: false, message: 'Jawaban benar harus berupa pilihan A, B, C, D, atau E' });
         }
 
         const [questions] = await pool.execute(
@@ -571,7 +571,7 @@ async function updateExercisePublication(req, res) {
                 `
                 SELECT
                     COUNT(*) AS total_questions,
-                    SUM(CASE WHEN correct_option IN ('A','B','C','D') THEN 1 ELSE 0 END) AS answered_questions
+                    SUM(CASE WHEN correct_option IN ('A','B','C','D','E') THEN 1 ELSE 0 END) AS answered_questions
                 FROM questions
                 WHERE exercise_id = ?
                 `,

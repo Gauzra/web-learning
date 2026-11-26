@@ -16,13 +16,15 @@ function createQuestion(questionNumber, questionText, optionTexts) {
     };
 }
 
+const REQUIRED_OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'];
+
 function hasCompleteOptions(question) {
     const optionKeys = question.options.map(
         (option) => option.option_key
     );
 
     return question.question_text &&
-        ['A', 'B', 'C', 'D'].every((key) => optionKeys.includes(key));
+        REQUIRED_OPTION_KEYS.every((key) => optionKeys.includes(key));
 }
 
 function parseSequentialListQuestions(lines) {
@@ -34,12 +36,12 @@ function parseSequentialListQuestions(lines) {
     const questions = [];
 
     // Dokumen contoh menggunakan satu daftar bernomor datar:
-    // 1 pertanyaan, lalu 4 pilihan, kemudian pola tersebut berulang.
-    for (let index = 0; index + 4 < items.length; index += 5) {
+    // 1 pertanyaan, lalu 5 pilihan, kemudian pola tersebut berulang.
+    for (let index = 0; index + 5 < items.length; index += 6) {
         const question = createQuestion(
             questions.length + 1,
             items[index],
-            items.slice(index + 1, index + 5)
+            items.slice(index + 1, index + 6)
         );
 
         if (hasCompleteOptions(question)) {
@@ -68,7 +70,7 @@ function parseQuestions(extractedText) {
     // Mendukung "1. Pertanyaan", "1) Pertanyaan", dan "Soal 1: Pertanyaan".
     const questionPattern = /^(?:soal\s*)?(\d+)\s*[.)\-:]\s*(.+)$/i;
     // Mendukung "A. Jawaban", "A) Jawaban", dan "(A) Jawaban".
-    const optionPattern = /^\(?([A-D])\)?[.)]\s*(.+)$/i;
+    const optionPattern = /^\(?([A-E])\)?[.)]\s*(.+)$/i;
 
     for (const line of lines) {
         const questionMatch = line.match(questionPattern);

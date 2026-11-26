@@ -401,6 +401,7 @@ Pilihan A.
 Pilihan B.
 Pilihan C.
 Pilihan D.
+Pilihan E.
 Jawaban benar.
 19. Proses Latihan Mahasiswa
 
