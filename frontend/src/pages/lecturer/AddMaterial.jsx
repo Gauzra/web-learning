@@ -37,24 +37,19 @@ export default function AddMaterial() {
         }
 
         const allowedTypes = [
-            'application/pdf',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/msword'
+            'application/pdf'
         ];
 
         const fileName = selectedFile.name.toLowerCase();
 
-        const isValidExtension =
-            fileName.endsWith('.pdf') ||
-            fileName.endsWith('.doc') ||
-            fileName.endsWith('.docx');
+        const isValidExtension = fileName.endsWith('.pdf');
 
         if (
             !allowedTypes.includes(selectedFile.type) &&
             !isValidExtension
         ) {
             setError(
-                'File harus berformat PDF, DOC, atau DOCX.'
+                'File materi harus berformat PDF.'
             );
 
             event.target.value = '';
@@ -284,15 +279,14 @@ export default function AddMaterial() {
                     </h2>
 
                     <p className="section-description">
-                        Upload dokumen materi dalam format
-                        PDF atau DOCX.
+                        Upload dokumen materi dalam format PDF.
                     </p>
 
                     <label className="file-upload">
 
                         <input
                             type="file"
-                            accept=".pdf,.doc,.docx"
+                            accept=".pdf,application/pdf"
                             onChange={handleFileChange}
                         />
 
@@ -301,7 +295,7 @@ export default function AddMaterial() {
                         </span>
 
                         <span className="file-upload-description">
-                            PDF atau DOCX
+                            PDF saja
                         </span>
 
                         {file && (

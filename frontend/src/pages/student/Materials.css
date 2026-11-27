@@ -7,3 +7,33 @@
 .student-material-description-toggle:focus-visible,.student-material-open:focus-visible{outline:3px solid #84adff;outline-offset:3px}
 .student-material-open{display:inline-flex;align-items:center;justify-content:center;margin-top:14px;padding:10px 16px;border-radius:8px;background:#182b49;color:#fff;text-decoration:none;font-size:13px;transition:background .2s ease}
 .student-material-card:hover .student-material-open{background:#2866a9}
+
+.student-materials-page{gap:28px;padding:28px 0 40px}
+.student-page-header{padding:26px 32px;background:linear-gradient(135deg,#fff 0%,#f5f9ff 100%);box-shadow:0 8px 24px rgba(15,28,47,.04)}
+.student-page-header h1{font-size:30px;line-height:1.2;letter-spacing:-.025em}
+.student-page-header span{max-width:620px;line-height:1.65}
+.student-material-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:22px}
+.student-material-card{min-height:100%;padding:18px;border-radius:16px;box-shadow:0 4px 18px rgba(15,28,47,.045)}
+.student-material-card:hover{border-color:#c8d9ee;box-shadow:0 12px 28px rgba(15,28,47,.1)}
+.student-material-image{height:160px;margin:-18px -18px 18px;border-radius:15px 15px 0 0;background:#eaf1fa}
+.student-material-image.is-placeholder{display:grid;place-items:center;background:radial-gradient(circle at 80% 20%,rgba(255,255,255,.32) 0 8%,transparent 8.5%),linear-gradient(135deg,#dfeafa,#eff5fc 55%,#c9dcf2)}
+.student-material-image.is-placeholder span{color:#28527e;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.student-material-card h2{min-height:2.8em;margin:14px 0 8px;font-size:18px;line-height:1.4;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.student-material-description{min-height:96px}
+.student-material-description p{line-height:1.65}
+.student-material-description p.is-collapsed{-webkit-line-clamp:4}
+.student-material-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:16px}
+.student-material-meta span{padding:5px 8px;border:1px solid #e6edf5;border-radius:999px;background:#f8fafc;color:#526174;font-size:11px;line-height:1.2}
+.student-material-open{width:100%;min-height:42px;margin-top:16px;border-radius:9px;font-weight:600}
+.student-material-open:focus-visible,.student-material-description-toggle:focus-visible{outline:3px solid #84adff;outline-offset:3px}
+.student-page-empty,.student-page-error{box-shadow:0 4px 16px rgba(15,28,47,.035);line-height:1.6}
+
+@media(max-width:600px){
+  .student-materials-page{gap:20px;padding:18px 0 28px}
+  .student-page-header{padding:21px 22px 22px 27px}
+  .student-page-header h1{font-size:25px}
+  .student-material-grid{grid-template-columns:1fr;gap:16px}
+  .student-material-card{padding:16px}
+  .student-material-image{height:150px;margin:-16px -16px 16px}
+  .student-material-description{min-height:0}
+}

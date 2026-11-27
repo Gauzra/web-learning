@@ -16,7 +16,12 @@ export default function Dashboard() {
         user = null;
     }
 
-    const userName = user?.name || 'Mahasiswa';
+    const userName = (user?.name || 'Mahasiswa')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((part) => `${part.charAt(0).toLocaleUpperCase('id-ID')}${part.slice(1).toLocaleLowerCase('id-ID')}`)
+        .join(' ') || 'Mahasiswa';
     const totalExercises = materials.reduce(
         (total, material) => total + Number(material.exercise_count || 0),
         0

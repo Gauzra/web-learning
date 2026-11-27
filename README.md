@@ -1,6 +1,6 @@
 # Web Learning Akademik
 
-Platform pembelajaran berbasis web untuk mata kuliah/modul akademik. Menggabungkan materi tertulis (PDF/DOCX), video pembelajaran, dan latihan soal pilihan ganda dengan penilaian otomatis dalam satu aplikasi.
+Platform pembelajaran berbasis web untuk mata kuliah/modul akademik. Menggabungkan materi PDF, video pembelajaran, dan latihan soal pilihan ganda dengan penilaian otomatis dalam satu aplikasi.
 
 Proyek ini terdiri dari dua bagian utama:
 
@@ -39,7 +39,7 @@ Proyek ini terdiri dari dua bagian utama:
 ### Peran Mahasiswa
 - **Dashboard** — sapaan pengguna, kategori pembelajaran, daftar materi, dan materi terbaru
 - **Modul / Materi** — melihat daftar bab/materi berdasarkan urutan kategori
-- **Detail Materi** — melihat ruang lingkup, membuka/mengunduh materi PDF/DOCX
+- **Detail Materi** — melihat ruang lingkup dan materi PDF
 - **Video Pembelajaran** — menonton video dari YouTube, URL eksternal, atau video yang diunggah
 - **Latihan** — mengerjakan soal pilihan ganda pada setiap materi
 - **Hasil Latihan** — melihat nilai, jumlah benar, jumlah salah, dan total soal secara otomatis
@@ -48,7 +48,7 @@ Proyek ini terdiri dari dua bagian utama:
 ### Peran Dosen
 - **Dashboard** — ringkasan total materi, materi terbit/draft, dan total video
 - **Kelola Materi** — tambah, edit, dan hapus bab/materi, menentukan urutan bab dan status (published/draft)
-- **Unggah Materi** — menambahkan file PDF/DOCX beserta otomatis ekstraksi teks dokumen
+- **Unggah Materi** — menambahkan file PDF beserta otomatis ekstraksi teks dokumen
 - **Kelola Video** — menambah/menghapus video dengan 4 mode: YouTube, URL eksternal, upload, atau tanpa video
 - **Kelola Latihan** — membuat latihan dengan upload dokumen soal (PDF/DOCX), soal diekstraksi otomatis, tentukan kunci jawaban, terbitkan/draftkan latihan
 - **Penilaian** — melihat hasil pengerjaan seluruh mahasiswa per latihan beserta nilai
@@ -256,7 +256,7 @@ Database `smartfin` terdiri dari tabel-tabel berikut (`schema.sql`):
 |-------|------------|
 | `users` | Pengguna (student / lecturer) |
 | `materials` | Bab/materi pembelajaran dengan urutan & status publikasi |
-| `material_files` | File materi (PDF/DOCX) + teks hasil ekstraksi |
+| `material_files` | File materi PDF + teks hasil ekstraksi |
 | `material_videos` | Video materi (youtube / url / upload) |
 | `exercises` | Latihan yang dimiliki suatu materi |
 | `questions` | Soal pilihan ganda hasil parsing |
@@ -358,7 +358,7 @@ Saat dosen membuat materi, sistem otomatis mencari gambar tema landscape dari **
 - Password di-hash dengan `bcryptjs`
 - Autentikasi JWT dengan middleware `authenticate`
 - Otorisasi peran dengan middleware `authorize`
-- Validasi tipe & ukuran file upload (materi: PDF/DOCX max 10 MB; video: max 500 MB)
+- Validasi tipe & ukuran file upload (materi: PDF max 10 MB; video: max 500 MB)
 - Query aman menggunakan parameterized statements (anti SQL injection)
 
 ---

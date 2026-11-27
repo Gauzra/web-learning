@@ -92,8 +92,6 @@ async function createMaterial(req, res) {
 
         if (extension === '.pdf') {
             fileType = 'pdf';
-        } else if (extension === '.docx') {
-            fileType = 'docx';
         } else {
             try {
                 fs.unlinkSync(req.file.path);
@@ -101,7 +99,7 @@ async function createMaterial(req, res) {
 
             return res.status(400).json({
                 success: false,
-                message: 'File harus berformat PDF atau DOCX'
+                message: 'File materi harus berformat PDF'
             });
         }
 
@@ -676,8 +674,6 @@ async function addMaterialFile(req, res) {
 
         if (extension === '.pdf') {
             fileType = 'pdf';
-        } else if (extension === '.docx') {
-            fileType = 'docx';
         } else {
             try {
                 fs.unlinkSync(req.file.path);
@@ -685,7 +681,7 @@ async function addMaterialFile(req, res) {
 
             return res.status(400).json({
                 success: false,
-                message: 'File harus berformat PDF atau DOCX'
+                message: 'File materi harus berformat PDF'
             });
         }
 

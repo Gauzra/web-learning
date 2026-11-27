@@ -35,7 +35,8 @@ export default function Materials() {
     return (
         <div className="student-materials-page">
             <header className="student-page-header">
-                <h1>Materi</h1>
+                <p>Ruang Belajar</p>
+                <h1>Materi Pembelajaran</h1>
                 <span>Pilih materi yang telah diterbitkan oleh dosen.</span>
             </header>
             {error && <div className="student-page-error">{error}</div>}
@@ -43,11 +44,13 @@ export default function Materials() {
                 : materials.length === 0 ? <div className="student-page-empty">Belum ada materi yang diterbitkan oleh dosen.</div>
                     : <div className="student-material-grid">{materials.map((material) => (
                         <article key={material.id} className="student-material-card">
-                            {material.theme_image_url && (
-                                <div className="student-material-image">
+                            <div className={`student-material-image${material.theme_image_url ? '' : ' is-placeholder'}`}>
+                                {material.theme_image_url ? (
                                     <img src={material.theme_image_url} alt={material.title} loading="lazy" />
-                                </div>
-                            )}
+                                ) : (
+                                    <span>Materi Pembelajaran</span>
+                                )}
+                            </div>
                             <span>Bab {material.chapter_order}</span>
                             <h2>{material.title}</h2>
                             <div className="student-material-description">
@@ -63,7 +66,11 @@ export default function Materials() {
                                     {expandedDescriptions[material.id] ? 'Sembunyikan' : 'Selengkapnya'}
                                 </button>
                             </div>
-                            <small>{material.file_count} dokumen · {material.video_count} video · {material.exercise_count} latihan</small>
+                            <div className="student-material-meta">
+                                <span>{material.file_count} dokumen</span>
+                                <span>{material.video_count} video</span>
+                                <span>{material.exercise_count} latihan</span>
+                            </div>
                             <Link to={`/materi/${material.id}`} className="student-material-open">Buka materi</Link>
                         </article>
                     ))}</div>}

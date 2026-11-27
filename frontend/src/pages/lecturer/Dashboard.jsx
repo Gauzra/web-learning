@@ -105,7 +105,12 @@ export default function Dashboard() {
         fetchDashboardData();
     }, [navigate]);
 
-    const userName = user?.name || 'Dosen';
+    const userName = (user?.name || 'Dosen')
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((part) => `${part.charAt(0).toLocaleUpperCase('id-ID')}${part.slice(1).toLocaleLowerCase('id-ID')}`)
+        .join(' ') || 'Dosen';
 
     const totalMaterials = materials.length;
     const totalExercises = Number(

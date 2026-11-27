@@ -22,7 +22,7 @@ export default function Panduan() {
                 <ol>
                     <li>Buka menu <strong>Materi</strong> di sidebar untuk melihat daftar seluruh materi pembelajaran, tersusun sesuai nomor bab.</li>
                     <li>Klik materi yang ingin dipelajari untuk membuka halaman detail materi.</li>
-                    <li>Di bagian <strong>File Materi</strong>, buka dokumen materi (<span className="pgd-code">.pdf</span> / <span className="pgd-code">.docx</span>) dan pelajari isinya.</li>
+                    <li>Di bagian <strong>File Materi</strong>, buka dokumen materi berformat <span className="pgd-code">.pdf</span> dan pelajari isinya.</li>
                 </ol>
             </section>
 

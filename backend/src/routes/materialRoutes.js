@@ -41,7 +41,6 @@ router.get(
     getMaterialById
 );
 
-
 router.post(
     '/',
     authenticate,

@@ -34,7 +34,7 @@ CREATE TABLE materials (
 );
 -- =====================================================
 -- MATERIAL FILES
--- PDF / DOCX
+-- Materi hanya PDF
 -- =====================================================
 CREATE TABLE material_files (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -42,7 +42,7 @@ CREATE TABLE material_files (
     original_name VARCHAR(255) NOT NULL,
     stored_name VARCHAR(255) NOT NULL,
     file_path VARCHAR(500) NOT NULL,
-    file_type ENUM('pdf', 'docx') NOT NULL,
+    file_type ENUM('pdf') NOT NULL,
     file_size BIGINT UNSIGNED NULL,
     extracted_text LONGTEXT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

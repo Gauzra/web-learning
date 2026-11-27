@@ -156,7 +156,7 @@ export default function MaterialDetail() {
                     parsedUrl.searchParams.get('v');
 
                 if (videoId) {
-                    return `https://www.youtube.com/embed/${videoId}`;
+                    return `https://www.youtube.com/embed/${videoId}?controls=1&playsinline=1`;
                 }
             }
 
@@ -168,7 +168,7 @@ export default function MaterialDetail() {
                     parsedUrl.pathname.substring(1);
 
                 if (videoId) {
-                    return `https://www.youtube.com/embed/${videoId}`;
+                    return `https://www.youtube.com/embed/${videoId}?controls=1&playsinline=1`;
                 }
             }
 
@@ -193,6 +193,14 @@ export default function MaterialDetail() {
         }
 
         return video.video_url;
+    };
+
+    const isDirectVideoUrl = (url) => {
+        try {
+            return /\.(mp4|webm|ogg|mov|m4v)$/i.test(new URL(url).pathname);
+        } catch {
+            return false;
+        }
     };
 
     const handleDeleteVideo = async (video) => {
@@ -368,8 +376,8 @@ export default function MaterialDetail() {
             .pop()
             .toLowerCase();
 
-        if (!['pdf', 'docx'].includes(extension)) {
-            setError('File harus berformat PDF atau DOCX.');
+        if (extension !== 'pdf') {
+            setError('File materi harus berformat PDF.');
             return;
         }
 
@@ -810,7 +818,7 @@ export default function MaterialDetail() {
                                                         source
                                                     )}
                                                     title={video.title}
-                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                                                     allowFullScreen
                                                 />
 
@@ -818,6 +826,19 @@ export default function MaterialDetail() {
 
                                                 <video
                                                     controls
+                                                    playsInline
+                                                    preload="metadata"
+                                                    src={source}
+                                                >
+                                                    Browser Anda tidak mendukung
+                                                    pemutaran video.
+                                                </video>
+
+                                            ) : isDirectVideoUrl(source) ? (
+
+                                                <video
+                                                    controls
+                                                    playsInline
                                                     preload="metadata"
                                                     src={source}
                                                 >
@@ -1191,13 +1212,12 @@ export default function MaterialDetail() {
                             </h2>
 
                             <p>
-                                Pilih dokumen PDF atau DOCX
-                                untuk ditambahkan ke materi ini.
+                                Pilih dokumen PDF untuk ditambahkan ke materi ini.
                             </p>
 
                             <input
                                 type="file"
-                                accept=".pdf,.docx"
+                                accept=".pdf,application/pdf"
                                 onChange={(event) => {
                                     setSelectedFile(
                                         event.target.files[0] || null

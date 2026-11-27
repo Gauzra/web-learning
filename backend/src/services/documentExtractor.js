@@ -1,6 +1,6 @@
 const fs = require('fs');
 const path = require('path');
-const pdfParse = require('pdf-parse');
+const { PDFParse } = require('pdf-parse');
 const mammoth = require('mammoth');
 
 function normalizeDocxHtml(html) {
@@ -120,9 +120,14 @@ async function extractDocumentText(filePath, fileType) {
     const buffer = fs.readFileSync(absolutePath);
 
     if (fileType === 'pdf') {
-        const result = await pdfParse(buffer);
+        const parser = new PDFParse({ data: buffer });
 
-        return result.text.trim();
+        try {
+            const result = await parser.getText();
+            return result.text.trim();
+        } finally {
+            await parser.destroy();
+        }
     }
 
     if (fileType === 'docx') {

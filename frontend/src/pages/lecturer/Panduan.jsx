@@ -21,7 +21,7 @@ export default function Panduan() {
                 <ol>
                     <li>Buka menu <strong>Materi</strong> di sidebar, lalu klik tombol <strong>+ Tambah Materi</strong>.</li>
                     <li>Isi <strong>Nama Materi</strong>, <strong>Nomor Bab</strong> (menentukan urutan tampil materi), dan <strong>Deskripsi</strong>.</li>
-                    <li>Pilih file materi dengan format <span className="pgd-code">.pdf</span>, <span className="pgd-code">.doc</span>, atau <span className="pgd-code">.docx</span>.</li>
+                    <li>Pilih file materi dalam format <span className="pgd-code">.pdf</span>.</li>
                     <li>Klik <strong>Simpan</strong>. Materi akan muncul di daftar materi dengan status <strong>Draft</strong>.</li>
                 </ol>
             </section>
@@ -34,7 +34,7 @@ export default function Panduan() {
                 </div>
                 <ol>
                     <li>Klik salah satu materi di daftar untuk membuka halaman detail.</li>
-                    <li>Di bagian <strong>File Materi</strong>, Anda dapat menambahkan file pelengkap (<span className="pgd-code">.pdf</span> / <span className="pgd-code">.docx</span>) atau menghapus file yang tidak diperlukan.</li>
+                    <li>Di bagian <strong>File Materi</strong>, Anda dapat menambahkan file pelengkap berformat <span className="pgd-code">.pdf</span> atau menghapus file yang tidak diperlukan.</li>
                     <li>Di halaman inilah Anda juga dapat menambahkan video dan latihan (panduan di bawah).</li>
                 </ol>
             </section>

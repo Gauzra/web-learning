@@ -38,19 +38,12 @@ const fileFilter = (req, file, cb) => {
         .extname(file.originalname)
         .toLowerCase();
 
-    if (
-        extension === '.pdf' ||
-        extension === '.docx'
-    ) {
+    if (extension === '.pdf') {
         cb(null, true);
         return;
     }
 
-    cb(
-        new Error(
-            'File harus berformat PDF atau DOCX'
-        )
-    );
+    cb(null, false);
 };
 
 const uploadMaterial = multer({
