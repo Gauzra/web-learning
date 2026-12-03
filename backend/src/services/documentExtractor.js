@@ -11,11 +11,30 @@ function normalizeDocxHtml(html) {
      * memotong list bersarang dan menggabungkan item setelahnya. Jadikan
      * setiap <li> sebagai baris tersendiri agar struktur soal tetap utuh.
      */
-    text = text
-        .replace(/<\/?ol[^>]*>/gi, '\n')
-        .replace(/<\/?ul[^>]*>/gi, '\n')
-        .replace(/<li[^>]*>/gi, '\n')
-        .replace(/<\/li>/gi, '\n');
+    const listStack = [];
+    text = text.replace(/<\/?(?:ol|ul|li)\b[^>]*>/gi, (tag) => {
+        if (/^<ol\b/i.test(tag)) {
+            listStack.push({ type: 'ordered', number: 0 });
+            return '\n';
+        }
+        if (/^<ul\b/i.test(tag)) {
+            listStack.push({ type: 'unordered', number: 0 });
+            return '\n';
+        }
+        if (/^<\/ol/i.test(tag) || /^<\/ul/i.test(tag)) {
+            listStack.pop();
+            return '\n';
+        }
+        if (/^<li\b/i.test(tag)) {
+            const currentList = listStack[listStack.length - 1];
+            if (currentList?.type === 'ordered') {
+                currentList.number += 1;
+                return `\n${currentList.number}. `;
+            }
+            return currentList?.type === 'unordered' ? '\n• ' : '\n';
+        }
+        return '\n';
+    });
 
     /*
      * Pertahankan paragraf.

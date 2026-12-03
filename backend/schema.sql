@@ -79,6 +79,7 @@ CREATE TABLE exercises (
     material_id INT UNSIGNED NOT NULL,
     title VARCHAR(200) NOT NULL,
     description TEXT NULL,
+    exercise_type ENUM('formative', 'summative') NOT NULL DEFAULT 'summative',
     question_count INT UNSIGNED NOT NULL DEFAULT 0,
     is_published BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -88,7 +89,7 @@ CREATE TABLE exercises (
 );
 -- =====================================================
 -- QUESTIONS
--- Soal pilihan ganda hasil parsing file
+-- Soal pilihan ganda sumatif atau isian formatif hasil parsing file
 -- =====================================================
 CREATE TABLE questions (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -126,11 +127,12 @@ CREATE TABLE exercise_attempts (
     exercise_id INT UNSIGNED NOT NULL,
     student_id INT UNSIGNED NOT NULL,
     total_questions INT UNSIGNED NOT NULL DEFAULT 0,
-    correct_answers INT UNSIGNED NOT NULL DEFAULT 0,
-    wrong_answers INT UNSIGNED NOT NULL DEFAULT 0,
-    score DECIMAL(5, 2) NOT NULL DEFAULT 0.00,
+    correct_answers INT UNSIGNED NULL DEFAULT NULL,
+    wrong_answers INT UNSIGNED NULL DEFAULT NULL,
+    score DECIMAL(5, 2) NULL DEFAULT NULL,
     started_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     completed_at TIMESTAMP NULL,
+    is_graded BOOLEAN NOT NULL DEFAULT TRUE,
     CONSTRAINT fk_attempts_exercise FOREIGN KEY (exercise_id) REFERENCES exercises(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_attempts_student FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE ON UPDATE CASCADE,
     INDEX idx_attempts_student (student_id),
@@ -145,6 +147,7 @@ CREATE TABLE exercise_answers (
     attempt_id INT UNSIGNED NOT NULL,
     question_id INT UNSIGNED NOT NULL,
     selected_option CHAR(1) NULL,
+    answer_text LONGTEXT NULL,
     is_correct BOOLEAN NOT NULL DEFAULT FALSE,
     CONSTRAINT fk_answers_attempt FOREIGN KEY (attempt_id) REFERENCES exercise_attempts(id) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT fk_answers_question FOREIGN KEY (question_id) REFERENCES questions(id) ON DELETE CASCADE ON UPDATE CASCADE,

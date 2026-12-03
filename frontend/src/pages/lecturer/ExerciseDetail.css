@@ -545,6 +545,23 @@
     opacity: 0.7;
 }
 
+.formative-submissions{display:flex;flex-direction:column;gap:16px;margin-top:18px}
+.formative-submission{padding:18px;border:1px solid #e2e8f0;border-radius:12px;background:#fbfcfe}
+.formative-submission-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.formative-submission-header>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.formative-submission-header strong{color:#172033}
+.formative-submission-header span{color:#64748b;font-size:12px;overflow-wrap:anywhere}
+.formative-grade-status{padding:6px 10px;border-radius:999px;background:#fff7e6;color:#b54708!important;font-weight:600;white-space:nowrap}
+.formative-grade-status.graded{background:#ecfdf3;color:#067647!important}
+.formative-answer-list{display:flex;flex-direction:column;gap:10px}
+.formative-answer-item{padding:13px;border-radius:9px;background:#fff;border:1px solid #e9edf2}
+.formative-answer-item strong{color:#344054;font-size:13px;line-height:1.5}
+.formative-answer-item p{margin:8px 0 0;color:#475467;line-height:1.6;white-space:pre-wrap}
+.formative-grade-controls{display:flex;align-items:end;gap:10px;margin-top:14px}
+.formative-grade-controls label{color:#344054;font-size:13px;font-weight:600}
+.formative-grade-controls input{width:110px;padding:9px 10px;border:1px solid #d0d5dd;border-radius:8px;font:inherit}
+@media(max-width:640px){.formative-submission-header{align-items:flex-start;flex-direction:column}.formative-grade-controls{align-items:stretch;flex-direction:column}.formative-grade-controls input{width:auto}}
+
 .exercise-edit-form {
     display: flex;
     flex-direction: column;

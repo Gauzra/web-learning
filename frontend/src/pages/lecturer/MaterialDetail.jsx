@@ -32,6 +32,7 @@ export default function MaterialDetail() {
     const [exerciseForm, setExerciseForm] = useState({
         title: '',
         description: '',
+        exercise_type: 'summative',
         file: null
     });
 
@@ -488,6 +489,11 @@ export default function MaterialDetail() {
             exerciseForm.description.trim()
         );
 
+        const exerciseType = ['formative', 'summative'].includes(exerciseForm.exercise_type)
+            ? exerciseForm.exercise_type
+            : 'summative';
+        formData.append('exercise_type', exerciseType);
+
         formData.append(
             'file',
             exerciseForm.file
@@ -522,6 +528,7 @@ export default function MaterialDetail() {
             setExerciseForm({
                 title: '',
                 description: '',
+                exercise_type: 'summative',
                 file: null
             });
 
@@ -954,7 +961,8 @@ export default function MaterialDetail() {
                                         </strong>
 
                                         <span>
-                                            {exercise.question_count || 0} Soal
+                                            {exercise.exercise_type === 'formative' ? 'Formatif · Isian' : 'Sumatif · Pilihan ganda'}
+                                            {' · '}{exercise.question_count || 0} Soal
                                         </span>
 
                                     </div>
@@ -1286,12 +1294,31 @@ export default function MaterialDetail() {
                             </h2>
 
                             <p>
-                                Buat latihan baru dengan mengunggah
-                                dokumen soal. Sistem akan membaca
-                                isi dokumen untuk diproses menjadi soal.
+                                Unggah dokumen untuk satu jenis penilaian. Buat latihan lagi untuk melengkapi jenis formatif dan sumatif.
                             </p>
 
                             <div className="exercise-form">
+
+                                <div className="exercise-form-field">
+
+                                    <label htmlFor="exercise-type">
+                                        Jenis Penilaian
+                                    </label>
+
+                                    <select
+                                        id="exercise-type"
+                                        value={['formative', 'summative'].includes(exerciseForm.exercise_type) ? exerciseForm.exercise_type : 'summative'}
+                                        onChange={(event) => setExerciseForm((previous) => ({ ...previous, exercise_type: event.target.value }))}
+                                    >
+                                        <option value="formative">Formatif — Isian</option>
+                                        <option value="summative">Sumatif — Pilihan Ganda</option>
+                                    </select>
+
+                                    <p className="exercise-form-help">
+                                        Formatif memakai dokumen berisi soal bernomor tanpa opsi. Sumatif memakai soal pilihan ganda A–E.
+                                    </p>
+
+                                </div>
 
                                 <div className="exercise-form-field">
 
@@ -1373,7 +1400,7 @@ export default function MaterialDetail() {
                                             </strong>
 
                                             <span>
-                                                Format yang didukung: PDF atau DOCX
+                                                Format soal: PDF atau DOCX
                                             </span>
 
                                         </div>

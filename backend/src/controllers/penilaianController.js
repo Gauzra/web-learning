@@ -14,6 +14,7 @@ async function getMaterialsWithExercises(req, res) {
                 m.chapter_order,
                 e.id AS exercise_id,
                 e.title AS exercise_title,
+                e.exercise_type,
                 e.question_count,
                 (SELECT COUNT(*) FROM exercise_attempts ea WHERE ea.exercise_id = e.id) AS attempt_count
             FROM materials m
@@ -45,6 +46,7 @@ async function getMaterialsWithExercises(req, res) {
                 material.exercises.push({
                     id: row.exercise_id,
                     title: row.exercise_title,
+                    exercise_type: row.exercise_type,
                     question_count: row.question_count,
                     attempt_count: row.attempt_count
                 });
@@ -69,7 +71,7 @@ async function getExerciseGrading(req, res) {
         // Verify exercise belongs to the lecturer
         const [exercises] = await pool.execute(
             `
-            SELECT e.id, e.title, m.title AS material_title 
+            SELECT e.id, e.material_id, e.title, e.exercise_type, m.title AS material_title
             FROM exercises e
             INNER JOIN materials m ON m.id = e.material_id
             WHERE e.id = ? AND m.created_by = ?

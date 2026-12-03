@@ -8,7 +8,8 @@ const {
 } = require('../services/documentExtractor');
 
 const {
-    parseQuestions
+    parseQuestions,
+    parseEssayQuestions
 } = require('../services/questionParser');
 
 async function replaceExerciseQuestions(connection, exerciseId, parsedQuestions) {
@@ -70,8 +71,22 @@ async function createExercise(req, res) {
         const {
             material_id,
             title,
-            description
+            description,
+            exercise_type: requestedExerciseType
         } = req.body;
+        const rawExerciseType = String(requestedExerciseType ?? '').trim().toLowerCase();
+        const exerciseTypeAliases = {
+            formative: 'formative',
+            formatif: 'formative',
+            isian: 'formative',
+            essay: 'formative',
+            summative: 'summative',
+            sumatif: 'summative',
+            'pilihan ganda': 'summative',
+            multiple_choice: 'summative'
+        };
+        const exercise_type = exerciseTypeAliases[rawExerciseType] ||
+            (['', 'undefined', 'null'].includes(rawExerciseType) ? 'summative' : null);
 
         const materialId = Number(material_id);
 
@@ -93,6 +108,11 @@ async function createExercise(req, res) {
         if (!title || !title.trim()) {
             if (req.file) { try { fs.unlinkSync(req.file.path); } catch { } }
             return res.status(400).json({ success: false, message: 'Judul latihan wajib diisi' });
+        }
+
+        if (!['formative', 'summative'].includes(exercise_type)) {
+            if (req.file) { try { fs.unlinkSync(req.file.path); } catch { } }
+            return res.status(400).json({ success: false, message: `Jenis penilaian tidak valid (${rawExerciseType})` });
         }
 
         if (!req.file) {
@@ -137,7 +157,9 @@ async function createExercise(req, res) {
 
         let parsedQuestions = [];
         try {
-            parsedQuestions = parseQuestions(extractedText);
+            parsedQuestions = exercise_type === 'formative'
+                ? parseEssayQuestions(extractedText)
+                : parseQuestions(extractedText);
             console.log('Parsed questions:', parsedQuestions.length);
         } catch (parserError) {
             console.error('Question parser error:', parserError);
@@ -145,13 +167,21 @@ async function createExercise(req, res) {
             return res.status(400).json({ success: false, message: 'Format soal dalam dokumen tidak dapat dikenali' });
         }
 
+        if (exercise_type === 'formative' && parsedQuestions.length === 0) {
+            try { fs.unlinkSync(req.file.path); } catch { }
+            return res.status(400).json({
+                success: false,
+                message: 'Soal formatif tidak ditemukan. Gunakan format nomor dan pertanyaan, misalnya: 1. Jelaskan konsep investasi.'
+            });
+        }
+
         const connection = await pool.getConnection();
         try {
             await connection.beginTransaction();
 
             const [exerciseResult] = await connection.execute(
-                `INSERT INTO exercises (material_id, title, description, question_count, is_published) VALUES (?, ?, ?, ?, ?)`,
-                [materialId, title.trim(), description?.trim() || null, parsedQuestions.length, 0]
+                `INSERT INTO exercises (material_id, title, description, exercise_type, question_count, is_published) VALUES (?, ?, ?, ?, ?, ?)`,
+                [materialId, title.trim(), description?.trim() || null, exercise_type, parsedQuestions.length, 0]
             );
 
             const exerciseId = exerciseResult.insertId;
@@ -173,6 +203,7 @@ async function createExercise(req, res) {
                     material_id: materialId,
                     title: title.trim(),
                     description: description?.trim() || null,
+                    exercise_type,
                     question_count: parsedQuestions.length,
                     is_published: 0,
                     file: {
@@ -206,7 +237,7 @@ async function reparseExercise(req, res) {
 
         const [documents] = await connection.execute(
             `
-            SELECT ed.extracted_text, ed.file_type, ed.file_path
+            SELECT ed.extracted_text, ed.file_type, ed.file_path, e.exercise_type
             FROM exercise_documents ed
             INNER JOIN exercises e ON e.id = ed.exercise_id
             INNER JOIN materials m ON m.id = e.material_id
@@ -233,10 +264,12 @@ async function reparseExercise(req, res) {
             );
         }
 
-        const parsedQuestions = parseQuestions(extractedText);
+        const parsedQuestions = document.exercise_type === 'formative'
+            ? parseEssayQuestions(extractedText)
+            : parseQuestions(extractedText);
 
         if (parsedQuestions.length === 0) {
-            return res.status(400).json({ success: false, message: 'Tidak ada soal pilihan ganda yang dapat dikenali dari dokumen' });
+            return res.status(400).json({ success: false, message: document.exercise_type === 'formative' ? 'Tidak ada soal isian bernomor yang dapat dikenali dari dokumen' : 'Tidak ada soal pilihan ganda yang dapat dikenali dari dokumen' });
         }
 
         await connection.beginTransaction();
@@ -293,12 +326,12 @@ async function getExercisesByMaterial(req, res) {
             : '';
 
         const attemptSelectClause = req.user.role === 'student'
-            ? ', ea.id AS my_attempt_id, ea.score AS my_score, ea.completed_at AS my_completed_at'
+            ? ', ea.id AS my_attempt_id, ea.score AS my_score, ea.is_graded AS my_is_graded, ea.completed_at AS my_completed_at'
             : '';
 
         const [exercises] = await pool.execute(
             `
-            SELECT e.id, e.material_id, e.title, e.description, e.question_count,
+            SELECT e.id, e.material_id, e.title, e.description, e.exercise_type, e.question_count,
                    e.is_published, e.created_at, e.updated_at${attemptSelectClause}
             FROM exercises e
             ${attemptJoinClause}
@@ -313,13 +346,14 @@ async function getExercisesByMaterial(req, res) {
                 return row;
             }
 
-            const { my_attempt_id, my_score, my_completed_at, ...exercise } = row;
+            const { my_attempt_id, my_score, my_is_graded, my_completed_at, ...exercise } = row;
 
             return {
                 ...exercise,
                 my_attempt: my_attempt_id
                     ? {
-                        score: Number(my_score),
+                        score: my_score === null ? null : Number(my_score),
+                        is_graded: Boolean(my_is_graded),
                         completed_at: my_completed_at
                     }
                     : null
@@ -344,7 +378,7 @@ async function getExerciseById(req, res) {
 
         const [exercises] = await pool.execute(
             `
-            SELECT e.id, e.material_id, e.title, e.description, e.question_count,
+            SELECT e.id, e.material_id, e.title, e.description, e.exercise_type, e.question_count,
                    e.is_published, e.created_at, e.updated_at, m.created_by
             FROM exercises e
             INNER JOIN materials m ON m.id = e.material_id
@@ -409,7 +443,7 @@ async function getExerciseById(req, res) {
                     question_number: row.question_number,
                     question_text: row.question_text,
                     explanation: row.explanation,
-                    correct_option: row.correct_option,
+                    correct_option: exercise.exercise_type === 'formative' && req.user.role === 'student' ? null : row.correct_option,
                     options: []
                 };
                 questionsById.set(row.question_id, question);
@@ -429,7 +463,7 @@ async function getExerciseById(req, res) {
         if (req.user.role === 'student') {
             const [attempts] = await pool.execute(
                 `
-                SELECT id, total_questions, correct_answers, wrong_answers, score, completed_at
+                SELECT id, total_questions, correct_answers, wrong_answers, score, completed_at, is_graded
                 FROM exercise_attempts
                 WHERE exercise_id = ? AND student_id = ?
                 ORDER BY id DESC
@@ -442,13 +476,13 @@ async function getExerciseById(req, res) {
                 const attempt = attempts[0];
 
                 const [answerRows] = await pool.execute(
-                    'SELECT question_id, selected_option FROM exercise_answers WHERE attempt_id = ?',
+                    'SELECT question_id, selected_option, answer_text FROM exercise_answers WHERE attempt_id = ?',
                     [attempt.id]
                 );
 
                 const selectedAnswers = {};
                 for (const row of answerRows) {
-                    selectedAnswers[row.question_id] = row.selected_option;
+                    selectedAnswers[row.question_id] = row.answer_text ?? row.selected_option;
                 }
 
                 myAttempt = {
@@ -456,7 +490,8 @@ async function getExerciseById(req, res) {
                     total_questions: attempt.total_questions,
                     correct_answers: attempt.correct_answers,
                     wrong_answers: attempt.wrong_answers,
-                    score: Number(attempt.score),
+                    score: attempt.score === null ? null : Number(attempt.score),
+                    is_graded: Boolean(attempt.is_graded),
                     completed_at: attempt.completed_at,
                     answers: selectedAnswers
                 };
@@ -558,7 +593,7 @@ async function updateExercisePublication(req, res) {
         const isPublished = req.body?.is_published === true;
 
         const [exercises] = await pool.execute(
-            `SELECT e.id FROM exercises e INNER JOIN materials m ON m.id = e.material_id WHERE e.id = ? AND m.created_by = ? LIMIT 1`,
+            `SELECT e.id, e.exercise_type FROM exercises e INNER JOIN materials m ON m.id = e.material_id WHERE e.id = ? AND m.created_by = ? LIMIT 1`,
             [id, req.user.id]
         );
 
@@ -566,7 +601,7 @@ async function updateExercisePublication(req, res) {
             return res.status(404).json({ success: false, message: 'Latihan tidak ditemukan' });
         }
 
-        if (isPublished) {
+        if (isPublished && exercises[0].exercise_type === 'summative') {
             const [counts] = await pool.execute(
                 `
                 SELECT
@@ -696,7 +731,7 @@ async function submitAttempt(req, res) {
         }
 
         const [exercises] = await connection.execute(
-            'SELECT id, question_count FROM exercises WHERE id = ? AND is_published = 1 LIMIT 1',
+            'SELECT id, question_count, exercise_type FROM exercises WHERE id = ? AND is_published = 1 LIMIT 1',
             [exerciseId]
         );
 
@@ -718,41 +753,46 @@ async function submitAttempt(req, res) {
             [exerciseId]
         );
 
+        const isFormative = exercises[0].exercise_type === 'formative';
+
         let correctCount = 0;
         const answerRows = [];
 
         for (const question of questions) {
-            const selected = answers[question.id] || null;
-            const isCorrect = selected !== null && selected === question.correct_option;
+            const rawAnswer = answers[question.id];
+            const selected = isFormative ? null : (rawAnswer || null);
+            const answerText = isFormative && typeof rawAnswer === 'string' ? rawAnswer.trim() : null;
+            const isCorrect = !isFormative && selected !== null && selected === question.correct_option;
             if (isCorrect) correctCount++;
             answerRows.push({
                 question_id: question.id,
                 selected_option: selected,
+                answer_text: answerText,
                 is_correct: isCorrect
             });
         }
 
         const totalQuestions = questions.length;
-        const wrongCount = totalQuestions - correctCount;
-        const score = totalQuestions > 0
+        const wrongCount = isFormative ? 0 : totalQuestions - correctCount;
+        const score = !isFormative && totalQuestions > 0
             ? parseFloat(((correctCount / totalQuestions) * 100).toFixed(2))
-            : 0;
+            : (isFormative ? null : 0);
 
         await connection.beginTransaction();
 
         const [attemptResult] = await connection.execute(
             `INSERT INTO exercise_attempts
-            (exercise_id, student_id, total_questions, correct_answers, wrong_answers, score, started_at, completed_at)
-            VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW())`,
-            [exerciseId, req.user.id, totalQuestions, correctCount, wrongCount, score]
+            (exercise_id, student_id, total_questions, correct_answers, wrong_answers, score, started_at, completed_at, is_graded)
+            VALUES (?, ?, ?, ?, ?, ?, NOW(), NOW(), ?)`,
+            [exerciseId, req.user.id, totalQuestions, correctCount, wrongCount, score, isFormative ? 0 : 1]
         );
 
         const attemptId = attemptResult.insertId;
 
         for (const row of answerRows) {
             await connection.execute(
-                `INSERT INTO exercise_answers (attempt_id, question_id, selected_option, is_correct) VALUES (?, ?, ?, ?)`,
-                [attemptId, row.question_id, row.selected_option, row.is_correct ? 1 : 0]
+                `INSERT INTO exercise_answers (attempt_id, question_id, selected_option, answer_text, is_correct) VALUES (?, ?, ?, ?, ?)`,
+                [attemptId, row.question_id, row.selected_option, row.answer_text, row.is_correct ? 1 : 0]
             );
         }
 
@@ -760,13 +800,14 @@ async function submitAttempt(req, res) {
 
         return res.status(201).json({
             success: true,
-            message: 'Jawaban berhasil dikumpulkan',
+            message: isFormative ? 'Jawaban isian berhasil dikumpulkan dan menunggu penilaian dosen' : 'Jawaban berhasil dikumpulkan',
             data: {
                 attempt_id: attemptId,
                 total_questions: totalQuestions,
                 correct_answers: correctCount,
                 wrong_answers: wrongCount,
-                score
+                score,
+                is_graded: !isFormative
             }
         });
 
@@ -788,7 +829,7 @@ async function getExerciseAttempts(req, res) {
         }
 
         const [exercises] = await pool.execute(
-            `SELECT e.id, e.title, e.question_count, m.title AS material_title, m.created_by
+            `SELECT e.id, e.title, e.exercise_type, e.question_count, m.title AS material_title, m.created_by
              FROM exercises e
              INNER JOIN materials m ON m.id = e.material_id
              WHERE e.id = ? AND m.created_by = ?
@@ -809,6 +850,7 @@ async function getExerciseAttempts(req, res) {
                 ea.correct_answers,
                 ea.wrong_answers,
                 ea.score,
+                ea.is_graded,
                 ea.completed_at,
                 u.id AS student_id,
                 u.name AS student_name,
@@ -820,12 +862,26 @@ async function getExerciseAttempts(req, res) {
             [exerciseId]
         );
 
+        if (exercise.exercise_type === 'formative') {
+            for (const attempt of attempts) {
+                const [answers] = await pool.execute(
+                    `SELECT q.id AS question_id, q.question_number, q.question_text, ea.answer_text
+                     FROM exercise_answers ea
+                     INNER JOIN questions q ON q.id = ea.question_id
+                     WHERE ea.attempt_id = ? ORDER BY q.question_number ASC`,
+                    [attempt.attempt_id]
+                );
+                attempt.answers = answers;
+            }
+        }
+
         return res.json({
             success: true,
             data: {
                 exercise: {
                     id: exercise.id,
                     title: exercise.title,
+                    exercise_type: exercise.exercise_type,
                     question_count: exercise.question_count,
                     material_title: exercise.material_title
                 },
@@ -836,6 +892,43 @@ async function getExerciseAttempts(req, res) {
     } catch (error) {
         console.error('Get exercise attempts error:', error);
         return res.status(500).json({ success: false, message: 'Terjadi kesalahan saat mengambil data penilaian' });
+    }
+}
+
+async function gradeFormativeAttempt(req, res) {
+    try {
+        const { id: exerciseId, attemptId } = req.params;
+        const score = Number(req.body?.score);
+        if (!Number.isFinite(score) || score < 0 || score > 100) {
+            return res.status(400).json({ success: false, message: 'Nilai harus berupa angka 0 sampai 100' });
+        }
+
+        const [ownedAttempts] = await pool.execute(
+            `SELECT ea.id
+             FROM exercise_attempts ea
+             INNER JOIN exercises e ON e.id = ea.exercise_id
+             INNER JOIN materials m ON m.id = e.material_id
+             WHERE ea.id = ? AND ea.exercise_id = ? AND e.exercise_type = 'formative' AND m.created_by = ?
+             LIMIT 1`,
+            [attemptId, exerciseId, req.user.id]
+        );
+        if (!ownedAttempts.length) {
+            return res.status(404).json({ success: false, message: 'Jawaban formatif tidak ditemukan' });
+        }
+
+        await pool.execute(
+            `UPDATE exercise_attempts ea
+             INNER JOIN exercises e ON e.id = ea.exercise_id
+             INNER JOIN materials m ON m.id = e.material_id
+             SET ea.score = ?, ea.is_graded = 1
+             WHERE ea.id = ? AND ea.exercise_id = ? AND e.exercise_type = 'formative' AND m.created_by = ?`,
+            [score, attemptId, exerciseId, req.user.id]
+        );
+
+        return res.json({ success: true, message: 'Nilai formatif berhasil disimpan', data: { score } });
+    } catch (error) {
+        console.error('Grade formative attempt error:', error);
+        return res.status(500).json({ success: false, message: 'Terjadi kesalahan saat menyimpan nilai' });
     }
 }
 
@@ -851,5 +944,6 @@ module.exports = {
     updateExercise,
     deleteExercise,
     submitAttempt,
-    getExerciseAttempts
+    getExerciseAttempts,
+    gradeFormativeAttempt
 };

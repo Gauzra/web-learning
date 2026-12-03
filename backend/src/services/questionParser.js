@@ -143,6 +143,36 @@ function parseQuestions(extractedText) {
     return parseSequentialListQuestions(lines);
 }
 
+function parseEssayQuestions(extractedText) {
+    if (!extractedText || !extractedText.trim()) return [];
+
+    const lines = extractedText
+        .replace(/\r/g, '')
+        .split('\n')
+        .map(normalizeText)
+        .filter(Boolean);
+    const questions = [];
+    const questionPattern = /^(?:soal\s*)?(\d+)\s*[.)\-:]\s*(.+)$/i;
+    let currentQuestion = null;
+
+    for (const line of lines) {
+        const match = line.match(questionPattern);
+        if (match) {
+            currentQuestion = {
+                question_number: Number(match[1]),
+                question_text: normalizeText(match[2]),
+                options: []
+            };
+            questions.push(currentQuestion);
+        } else if (currentQuestion) {
+            currentQuestion.question_text = normalizeText(`${currentQuestion.question_text} ${line}`);
+        }
+    }
+
+    return questions.filter((question) => question.question_text);
+}
+
 module.exports = {
-    parseQuestions
+    parseQuestions,
+    parseEssayQuestions
 };

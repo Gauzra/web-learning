@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import './Penilaian.css';
 
 const api = 'http://localhost:5000';
@@ -140,7 +140,7 @@ export default function Penilaian() {
                                                     >
                                                         <div className="exercise-title">{ex.title}</div>
                                                         <div className="exercise-stats">
-                                                            {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
+                                                            {ex.exercise_type === 'formative' ? 'Formatif · Isian' : 'Sumatif · Pilihan ganda'} · {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
                                                         </div>
                                                     </button>
                                                 ))
@@ -164,7 +164,8 @@ export default function Penilaian() {
                         <div className="penilaian-detail-card">
                             <div className="detail-header">
                                 <h2>{exerciseData.exercise.title}</h2>
-                                <p>Materi: {exerciseData.exercise.material_title}</p>
+                                <p>Materi: {exerciseData.exercise.material_title} · {exerciseData.exercise.exercise_type === 'formative' ? 'Formatif (isian)' : 'Sumatif (pilihan ganda)'}</p>
+                                {exerciseData.exercise.exercise_type === 'formative' && <Link className="penilaian-grade-link" to={`/dosen/materi/${exerciseData.exercise.material_id}/latihan/${exerciseData.exercise.id}`}>Periksa jawaban dan beri nilai</Link>}
                             </div>
 
                             <div className="table-responsive">
@@ -196,20 +197,22 @@ export default function Penilaian() {
                                                     <td data-label="NIM">{student.student_nim || '-'}</td>
                                                     <td data-label="Status">
                                                         {student.attempt_id ? (
-                                                            <span className="badge-status completed">Selesai</span>
+                                                            <span className={`badge-status ${exerciseData.exercise.exercise_type === 'formative' && student.score == null ? 'pending' : 'completed'}`}>{exerciseData.exercise.exercise_type === 'formative' && student.score == null ? 'Menunggu nilai' : 'Selesai'}</span>
                                                         ) : (
                                                             <span className="badge-status pending">Belum</span>
                                                         )}
                                                     </td>
                                                     <td data-label="Skor">
-                                                        {student.attempt_id ? (
+                                                        {student.attempt_id && student.score != null ? (
                                                             <span className={`score-badge ${student.score >= 80 ? 'high' : student.score >= 60 ? 'medium' : 'low'}`}>
                                                                 {student.score}
                                                             </span>
+                                                        ) : student.attempt_id ? (
+                                                            <span>Belum dinilai</span>
                                                         ) : '-'}
                                                     </td>
                                                     <td data-label="Benar / Salah">
-                                                        {student.attempt_id ? (
+                                                        {student.attempt_id && exerciseData.exercise.exercise_type !== 'formative' ? (
                                                             <span className="stats-text">
                                                                 <span className="text-success">{student.correct_answers}</span> / <span className="text-danger">{student.wrong_answers}</span>
                                                             </span>

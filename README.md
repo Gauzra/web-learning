@@ -100,7 +100,8 @@ web-learning/
 │   ├── schema.sql          # Skema lengkap database
 │   ├── package.json
 │   ├── migrations/
-│   │   └── 001_exercise_question_extraction.sql
+│   │   ├── 001_exercise_question_extraction.sql
+│   │   └── 003_formative_assessments.sql
 │   ├── uploads/            # File hasil upload (avatars, materials, exercises)
 │   ├── npl-parser/         # (placeholder) modul parser Python
 │   └── src/
@@ -178,7 +179,10 @@ Jika aplikasi sudah memiliki database lama, jalankan juga migrasi untuk fitur ek
 
 ```bash
 mysql -u root -p web_learning < backend/migrations/001_exercise_question_extraction.sql
+mysql -u root -p web_learning < backend/migrations/003_formative_assessments.sql
 ```
+
+Migrasi `003` menambahkan dukungan penilaian formatif berbentuk isian. Dosen memeriksa jawaban dan memasukkan nilai secara manual. Sumatif tetap menggunakan pilihan ganda.
 
 Skema database menggunakan nama database `web_learning` (dapat disesuaikan melalui `.env`).
 

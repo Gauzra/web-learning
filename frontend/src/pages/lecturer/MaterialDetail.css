@@ -849,7 +849,8 @@
 }
 
 .exercise-form-field input,
-.exercise-form-field textarea {
+.exercise-form-field textarea,
+.exercise-form-field select {
     width: 100%;
     box-sizing: border-box;
     padding: 12px 14px;
@@ -870,6 +871,8 @@
     resize: vertical;
     min-height: 100px;
 }
+
+.exercise-form-help{margin:0;color:#667085;font-size:12px;line-height:1.5}
 
 .exercise-file-upload {
     display: flex;
