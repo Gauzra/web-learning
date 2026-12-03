@@ -188,7 +188,7 @@ export default function StudentExercise() {
                                             if (opt.option_key === userAnswer && !isCorrect) cls += ' lex-opt-wrong';
                                             return (
                                                 <div key={opt.id} className={cls}>
-                                                    <span className="lex-opt-key">{opt.option_key}</span>
+                                                    <span className="lex-opt-key">{opt.display_key || opt.option_key}</span>
                                                     <span>{opt.option_text}</span>
                                                 </div>
                                             );
@@ -261,7 +261,7 @@ export default function StudentExercise() {
                                     className={`lex-option${selected ? ' lex-option-selected' : ''}`}
                                     onClick={() => handleAnswer(currentQuestion.id, opt.option_key)}
                                 >
-                                    <span className="lex-opt-badge">{opt.option_key}</span>
+                                    <span className="lex-opt-badge">{opt.display_key || opt.option_key}</span>
                                     <span className="lex-opt-text">{opt.option_text}</span>
                                 </button>
                             );
