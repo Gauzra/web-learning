@@ -533,10 +533,6 @@ export default function MaterialDetail() {
                 file: null
             });
 
-            console.log('TOKEN:', localStorage.getItem('token'));
-            console.log('RESPONSE EXERCISE:', data);
-            console.log('EXERCISE ID:', data.data.id);
-
             navigate(
                 `/dosen/materi/${id}/latihan/${data.data.id}`
             );

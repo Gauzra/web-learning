@@ -43,7 +43,7 @@ async function replaceExerciseQuestions(connection, exerciseId, parsedQuestions)
         [exerciseId]
     );
 
-    for (const question of parsedQuestions) {
+    for (const [index, question] of parsedQuestions.entries()) {
         const [questionResult] = await connection.execute(
             `
             INSERT INTO questions
@@ -58,7 +58,7 @@ async function replaceExerciseQuestions(connection, exerciseId, parsedQuestions)
             `,
             [
                 exerciseId,
-                question.question_number,
+                index + 1,
                 question.question_text,
                 null,
                 null
