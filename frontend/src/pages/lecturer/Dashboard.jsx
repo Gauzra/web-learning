@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './Dashboard.css';
 
 export default function Dashboard() {
@@ -41,11 +42,11 @@ export default function Dashboard() {
                 };
 
                 const [materialResponse, exerciseResponse] = await Promise.all([
-                    fetch('http://localhost:5000/api/materials', {
+                    fetch(apiUrl('/api/materials'), {
                         method: 'GET',
                         headers
                     }),
-                    fetch('http://localhost:5000/api/exercises/summary', {
+                    fetch(apiUrl('/api/exercises/summary'), {
                         method: 'GET',
                         headers
                     })

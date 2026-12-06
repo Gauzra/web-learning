@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { apiBaseUrl } from '../../config/api';
 import './StudentExercise.css';
 
-const api = 'http://localhost:5000';
+const api = apiBaseUrl;
 
 export default function StudentExercise() {
     const { exerciseId } = useParams();
@@ -102,7 +103,7 @@ export default function StudentExercise() {
                     <div className={`lex-formative-status ${isGraded ? 'graded' : ''}`}>
                         {isGraded ? `Nilai ${Math.round(serverResult.score)}` : 'Menunggu Penilaian Dosen'}
                     </div>
-                    <h1>{isGraded ? 'Penilaian Formatif Selesai' : 'Jawaban Berhasil Dikirim'}</h1>
+                    <h1>{isGraded ? 'Penilaian Sumatif Selesai' : 'Jawaban Berhasil Dikirim'}</h1>
                     <p className="lex-result-title">{exercise.title}</p>
                     <p className="lex-formative-note">
                         {isGraded ? 'Dosen sudah memeriksa jawaban isian Anda.' : 'Jawaban isian Anda akan diperiksa dosen. Nilai akan tampil di sini setelah penilaian selesai.'}

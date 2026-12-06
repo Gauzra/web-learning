@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { apiUrl } from '../../config/api';
 import './AddVideo.css';
 
 export default function AddVideo({
@@ -158,7 +159,7 @@ export default function AddVideo({
                 );
 
                 response = await fetch(
-                    `http://localhost:5000/api/material-videos/${materialId}`,
+                    apiUrl(`/api/material-videos/${materialId}`),
                     {
                         method: 'POST',
                         headers: {
@@ -171,7 +172,7 @@ export default function AddVideo({
 
             } else {
                 response = await fetch(
-                    `http://localhost:5000/api/material-videos/${materialId}`,
+                    apiUrl(`/api/material-videos/${materialId}`),
                     {
                         method: 'POST',
                         headers: {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './Login.css';
 
 import backgroundImage from '../../assets/images/auth/bg1.png';
@@ -85,7 +86,7 @@ export default function Login() {
 
         try {
             const response = await fetch(
-                'http://localhost:5000/api/auth/login',
+                apiUrl('/api/auth/login'),
                 {
                     method: 'POST',
                     headers: {

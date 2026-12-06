@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiBaseUrl } from '../../config/api';
 import './Penilaian.css';
 
-const api = 'http://localhost:5000';
+const api = apiBaseUrl;
 
 export default function Penilaian() {
     const navigate = useNavigate();
@@ -140,7 +141,7 @@ export default function Penilaian() {
                                                     >
                                                         <div className="exercise-title">{ex.title}</div>
                                                         <div className="exercise-stats">
-                                                            {ex.exercise_type === 'formative' ? 'Formatif · Isian' : 'Sumatif · Pilihan ganda'} · {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
+                                                            {ex.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan ganda'} · {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
                                                         </div>
                                                     </button>
                                                 ))
@@ -164,7 +165,7 @@ export default function Penilaian() {
                         <div className="penilaian-detail-card">
                             <div className="detail-header">
                                 <h2>{exerciseData.exercise.title}</h2>
-                                <p>Materi: {exerciseData.exercise.material_title} · {exerciseData.exercise.exercise_type === 'formative' ? 'Formatif (isian)' : 'Sumatif (pilihan ganda)'}</p>
+                                <p>Materi: {exerciseData.exercise.material_title} · {exerciseData.exercise.exercise_type === 'formative' ? 'Sumatif (isian)' : 'Formatif (pilihan ganda)'}</p>
                                 {exerciseData.exercise.exercise_type === 'formative' && <Link className="penilaian-grade-link" to={`/dosen/materi/${exerciseData.exercise.material_id}/latihan/${exerciseData.exercise.id}`}>Periksa jawaban dan beri nilai</Link>}
                             </div>
 

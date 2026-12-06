@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './Materials.css';
 
 export default function Materials() {
@@ -20,7 +21,7 @@ export default function Materials() {
         const token = localStorage.getItem('token');
         if (!token) { navigate('/login', { replace: true }); return; }
 
-        fetch('http://localhost:5000/api/materials/student', {
+        fetch(apiUrl('/api/materials/student'), {
             headers: { Authorization: `Bearer ${token}` }
         })
             .then(async (response) => {

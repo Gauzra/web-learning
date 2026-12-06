@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './AddMaterial.css';
 
 export default function AddMaterial() {
@@ -121,7 +122,7 @@ export default function AddMaterial() {
 
         try {
             const response = await fetch(
-                'http://localhost:5000/api/materials',
+                apiUrl('/api/materials'),
                 {
                     method: 'POST',
                     headers: {

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './Register.css';
 
 import backgroundImage from '../../assets/images/auth/bg1.png';
@@ -110,7 +111,7 @@ export default function Register() {
 
         try {
             const response = await fetch(
-                'http://localhost:5000/api/auth/register',
+                apiUrl('/api/auth/register'),
                 {
                     method: 'POST',
                     headers: {

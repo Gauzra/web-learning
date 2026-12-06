@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiBaseUrl } from '../../config/api';
 import './Profile.css';
 
-const api = 'http://localhost:5000';
+const api = apiBaseUrl;
 
 export default function Profile() {
     const navigate = useNavigate();

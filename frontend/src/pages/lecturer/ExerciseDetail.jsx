@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './ExerciseDetail.css';
 
 export default function ExerciseDetail() {
@@ -31,7 +32,7 @@ export default function ExerciseDetail() {
 
             try {
                 const response = await fetch(
-                    `http://localhost:5000/api/exercises/${exerciseId}`,
+                    apiUrl(`/api/exercises/${exerciseId}`),
                     {
                         method: 'GET',
                         headers: {
@@ -57,7 +58,7 @@ export default function ExerciseDetail() {
 
                 if (data.data.exercise_type === 'formative') {
                     const attemptsResponse = await fetch(
-                        `http://localhost:5000/api/exercises/${exerciseId}/attempts`,
+                        apiUrl(`/api/exercises/${exerciseId}/attempts`),
                         { headers: { Authorization: `Bearer ${token}` } }
                     );
                     const attemptsData = await attemptsResponse.json();
@@ -85,7 +86,7 @@ export default function ExerciseDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/exercises/${exerciseId}/reparse`,
+                apiUrl(`/api/exercises/${exerciseId}/reparse`),
                 {
                     method: 'POST',
                     headers: { Authorization: `Bearer ${token}` }
@@ -98,7 +99,7 @@ export default function ExerciseDetail() {
             }
 
             const refreshedResponse = await fetch(
-                `http://localhost:5000/api/exercises/${exerciseId}`,
+                apiUrl(`/api/exercises/${exerciseId}`),
                 { headers: { Authorization: `Bearer ${token}` } }
             );
             const refreshedData = await refreshedResponse.json();
@@ -123,7 +124,7 @@ export default function ExerciseDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/exercises/${exerciseId}/questions/${questionId}/correct-answer`,
+                apiUrl(`/api/exercises/${exerciseId}/questions/${questionId}/correct-answer`),
                 {
                     method: 'PUT',
                     headers: {
@@ -173,7 +174,7 @@ export default function ExerciseDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/exercises/${exerciseId}`,
+                apiUrl(`/api/exercises/${exerciseId}`),
                 {
                     method: 'PUT',
                     headers: {
@@ -214,7 +215,7 @@ export default function ExerciseDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/exercises/${exerciseId}/publication`,
+                apiUrl(`/api/exercises/${exerciseId}/publication`),
                 {
                     method: 'PATCH',
                     headers: {
@@ -254,7 +255,7 @@ export default function ExerciseDetail() {
         setSavingAttemptId(attemptId);
         setActionError('');
         try {
-            const response = await fetch(`http://localhost:5000/api/exercises/${exerciseId}/attempts/${attemptId}/grade`, {
+            const response = await fetch(apiUrl(`/api/exercises/${exerciseId}/attempts/${attemptId}/grade`), {
                 method: 'PATCH',
                 headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
                 body: JSON.stringify({ score })
@@ -368,7 +369,7 @@ export default function ExerciseDetail() {
                         </div>
 
                         <span className="material-chapter">
-                            {exercise.exercise_type === 'formative' ? 'Formatif · Isian' : 'Sumatif · Pilihan Ganda'}
+                            {exercise.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan Ganda'}
                         </span>
 
                     </div>
@@ -630,7 +631,7 @@ export default function ExerciseDetail() {
                 {exercise.exercise_type === 'formative' && (
                     <section className="material-section">
                         <div className="material-section-header">
-                            <div><span>PENILAIAN FORMATIF</span><h2>Jawaban Mahasiswa</h2></div>
+                            <div><span>PENILAIAN SUMATIF</span><h2>Jawaban Mahasiswa</h2></div>
                             <span>{formativeAttempts.length} pengumpulan</span>
                         </div>
                         {actionError && <div className="exercise-action-error">{actionError}</div>}

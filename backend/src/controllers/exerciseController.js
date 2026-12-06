@@ -12,6 +12,31 @@ const {
     parseEssayQuestions
 } = require('../services/questionParser');
 
+function createSeededRandom(seed) {
+    let state = 2166136261;
+    for (const character of String(seed)) {
+        state = Math.imul(state ^ character.charCodeAt(0), 16777619);
+    }
+
+    return () => {
+        state += 0x6D2B79F5;
+        let value = state;
+        value = Math.imul(value ^ (value >>> 15), value | 1);
+        value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+function seededShuffle(items, seed) {
+    const shuffled = [...items];
+    const random = createSeededRandom(seed);
+    for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+    }
+    return shuffled;
+}
+
 async function replaceExerciseQuestions(connection, exerciseId, parsedQuestions) {
     await connection.execute(
         'DELETE FROM questions WHERE exercise_id = ?',
@@ -171,7 +196,7 @@ async function createExercise(req, res) {
             try { fs.unlinkSync(req.file.path); } catch { }
             return res.status(400).json({
                 success: false,
-                message: 'Soal formatif tidak ditemukan. Gunakan format nomor dan pertanyaan, misalnya: 1. Jelaskan konsep investasi.'
+                message: 'Soal isian tidak ditemukan. Gunakan format nomor dan pertanyaan, misalnya: 1. Jelaskan konsep investasi.'
             });
         }
 
@@ -458,6 +483,20 @@ async function getExerciseById(req, res) {
             }
         }
 
+        const studentSeed = String(exercise.id) + ':' + String(req.user.id);
+        const displayQuestions = req.user.role === 'student'
+            ? seededShuffle(questions, studentSeed + ':question-order').map((question) => ({
+                ...question,
+                options: seededShuffle(
+                    question.options,
+                    studentSeed + ':question:' + String(question.id) + ':option-order'
+                ).map((option, index) => ({
+                    ...option,
+                    display_key: String.fromCharCode(65 + index)
+                }))
+            }))
+            : questions;
+
         let myAttempt = null;
 
         if (req.user.role === 'student') {
@@ -503,7 +542,7 @@ async function getExerciseById(req, res) {
             data: {
                 ...exercise,
                 document: documents.length > 0 ? documents[0] : null,
-                questions,
+                questions: displayQuestions,
                 my_attempt: myAttempt
             }
         });
@@ -913,7 +952,7 @@ async function gradeFormativeAttempt(req, res) {
             [attemptId, exerciseId, req.user.id]
         );
         if (!ownedAttempts.length) {
-            return res.status(404).json({ success: false, message: 'Jawaban formatif tidak ditemukan' });
+            return res.status(404).json({ success: false, message: 'Jawaban isian tidak ditemukan' });
         }
 
         await pool.execute(
@@ -925,7 +964,7 @@ async function gradeFormativeAttempt(req, res) {
             [score, attemptId, exerciseId, req.user.id]
         );
 
-        return res.json({ success: true, message: 'Nilai formatif berhasil disimpan', data: { score } });
+        return res.json({ success: true, message: 'Nilai jawaban isian berhasil disimpan', data: { score } });
     } catch (error) {
         console.error('Grade formative attempt error:', error);
         return res.status(500).json({ success: false, message: 'Terjadi kesalahan saat menyimpan nilai' });

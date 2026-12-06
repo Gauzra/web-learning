@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import AddVideo from './AddVideo';
+import { apiUrl } from '../../config/api';
 import './MaterialDetail.css';
 
 
@@ -51,7 +52,7 @@ export default function MaterialDetail() {
 
             try {
                 const materialResponse = await fetch(
-                    `http://localhost:5000/api/materials/${id}`,
+                    apiUrl(`/api/materials/${id}`),
                     {
                         method: 'GET',
                         headers: {
@@ -71,7 +72,7 @@ export default function MaterialDetail() {
                 }
 
                 const videoResponse = await fetch(
-                    `http://localhost:5000/api/material-videos/${id}`,
+                    apiUrl(`/api/material-videos/${id}`),
                     {
                         method: 'GET',
                         headers: {
@@ -91,7 +92,7 @@ export default function MaterialDetail() {
                 }
 
                 const exerciseResponse = await fetch(
-                    `http://localhost:5000/api/exercises/material/${id}`,
+                    apiUrl(`/api/exercises/material/${id}`),
                     {
                         method: 'GET',
                         headers: {
@@ -190,7 +191,7 @@ export default function MaterialDetail() {
                     .replace(/\\/g, '/')
                     .replace(/^\/+/, '');
 
-            return `http://localhost:5000/${normalizedPath}`;
+            return apiUrl(`/${normalizedPath}`);
         }
 
         return video.video_url;
@@ -217,7 +218,7 @@ export default function MaterialDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/material-videos/${id}/${video.id}`,
+                apiUrl(`/api/material-videos/${id}/${video.id}`),
                 {
                     method: 'DELETE',
                     headers: {
@@ -272,7 +273,7 @@ export default function MaterialDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/materials/${id}/files/${file.id}`,
+                apiUrl(`/api/materials/${id}/files/${file.id}`),
                 {
                     method: 'DELETE',
                     headers: {
@@ -328,7 +329,7 @@ export default function MaterialDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/exercises/${exercise.id}`,
+                apiUrl(`/api/exercises/${exercise.id}`),
                 {
                     method: 'DELETE',
                     headers: {
@@ -398,7 +399,7 @@ export default function MaterialDetail() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/materials/${id}/files`,
+                apiUrl(`/api/materials/${id}/files`),
                 {
                     method: 'POST',
                     headers: {
@@ -504,7 +505,7 @@ export default function MaterialDetail() {
 
         try {
             const response = await fetch(
-                'http://localhost:5000/api/exercises',
+                apiUrl('/api/exercises'),
                 {
                     method: 'POST',
                     headers: {
@@ -961,7 +962,7 @@ export default function MaterialDetail() {
                                         </strong>
 
                                         <span>
-                                            {exercise.exercise_type === 'formative' ? 'Formatif · Isian' : 'Sumatif · Pilihan ganda'}
+                                            {exercise.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan ganda'}
                                             {' · '}{exercise.question_count || 0} Soal
                                         </span>
 
@@ -1310,12 +1311,12 @@ export default function MaterialDetail() {
                                         value={['formative', 'summative'].includes(exerciseForm.exercise_type) ? exerciseForm.exercise_type : 'summative'}
                                         onChange={(event) => setExerciseForm((previous) => ({ ...previous, exercise_type: event.target.value }))}
                                     >
-                                        <option value="formative">Formatif — Isian</option>
-                                        <option value="summative">Sumatif — Pilihan Ganda</option>
+                                        <option value="summative">Formatif — Pilihan Ganda</option>
+                                        <option value="formative">Sumatif — Isian</option>
                                     </select>
 
                                     <p className="exercise-form-help">
-                                        Formatif memakai dokumen berisi soal bernomor tanpa opsi. Sumatif memakai soal pilihan ganda A–E.
+                                        Formatif memakai soal pilihan ganda A–E. Sumatif memakai dokumen berisi soal isian bernomor tanpa opsi.
                                     </p>
 
                                 </div>

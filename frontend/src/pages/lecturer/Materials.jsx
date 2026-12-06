@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { apiUrl } from '../../config/api';
 import './Materials.css';
 
 export default function Materials() {
@@ -24,7 +25,7 @@ export default function Materials() {
 
             try {
                 const response = await fetch(
-                    'http://localhost:5000/api/materials',
+                    apiUrl('/api/materials'),
                     {
                         method: 'GET',
                         headers: {
@@ -82,7 +83,7 @@ export default function Materials() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/materials/${material.id}`,
+                apiUrl(`/api/materials/${material.id}`),
                 {
                     method: 'DELETE',
                     headers: {
