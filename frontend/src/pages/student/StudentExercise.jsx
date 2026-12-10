@@ -75,9 +75,6 @@ export default function StudentExercise() {
             });
             const d = await r.json();
             if (!d.success) throw new Error(d.message);
-            if (exercise.exercise_type === 'formative') {
-                setServerResult({ ...d.data, answers, is_graded: false });
-            }
             setPhase('result');
         } catch (e) {
             setError(e.message || 'Gagal mengumpulkan jawaban');
@@ -92,36 +89,6 @@ export default function StudentExercise() {
 
     const totalQuestions = questions.length;
     const answeredCount = Object.keys(answers).length;
-
-    if (phase === 'result' && exercise.exercise_type === 'formative') {
-        const submittedAnswers = serverResult?.answers || {};
-        const isGraded = Boolean(serverResult?.is_graded);
-
-        return (
-            <div className="lex-page">
-                <div className="lex-result-card">
-                    <div className={`lex-formative-status ${isGraded ? 'graded' : ''}`}>
-                        {isGraded ? `Nilai ${Math.round(serverResult.score)}` : 'Menunggu Penilaian Dosen'}
-                    </div>
-                    <h1>{isGraded ? 'Penilaian Sumatif Selesai' : 'Jawaban Berhasil Dikirim'}</h1>
-                    <p className="lex-result-title">{exercise.title}</p>
-                    <p className="lex-formative-note">
-                        {isGraded ? 'Dosen sudah memeriksa jawaban isian Anda.' : 'Jawaban isian Anda akan diperiksa dosen. Nilai akan tampil di sini setelah penilaian selesai.'}
-                    </p>
-                    <div className="lex-formative-review">
-                        {questions.map((question, index) => (
-                            <article key={question.id}>
-                                <strong>Soal {index + 1}</strong>
-                                <p>{question.question_text}</p>
-                                <div>{submittedAnswers[question.id] || 'Tidak dijawab'}</div>
-                            </article>
-                        ))}
-                    </div>
-                    <Link to={`/materi/${exercise.material_id}`} className="lex-btn-primary">← Kembali ke Materi</Link>
-                </div>
-            </div>
-        );
-    }
 
     /* ── RESULT PHASE ── */
     if (phase === 'result') {
@@ -242,17 +209,6 @@ export default function StudentExercise() {
                     <div className="lex-question-number">Soal {currentIndex + 1}</div>
                     <p className="lex-question-text">{currentQuestion.question_text}</p>
 
-                    {exercise.exercise_type === 'formative' ? (
-                        <label className="lex-essay-answer">
-                            <span>Jawaban Anda</span>
-                            <textarea
-                                value={answers[currentQuestion.id] || ''}
-                                onChange={(event) => handleAnswer(currentQuestion.id, event.target.value)}
-                                placeholder="Tuliskan jawaban Anda..."
-                                rows={6}
-                            />
-                        </label>
-                    ) : (
                     <div className="lex-options">
                         {currentQuestion.options.map(opt => {
                             const selected = answers[currentQuestion.id] === opt.option_key;
@@ -268,7 +224,6 @@ export default function StudentExercise() {
                             );
                         })}
                     </div>
-                    )}
 
                     {/* Navigation */}
                     <div className="lex-nav">

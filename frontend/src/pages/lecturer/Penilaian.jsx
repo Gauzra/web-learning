@@ -141,7 +141,7 @@ export default function Penilaian() {
                                                     >
                                                         <div className="exercise-title">{ex.title}</div>
                                                         <div className="exercise-stats">
-                                                            {ex.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan ganda'} · {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
+                                                            {ex.exercise_type === 'formative' ? 'Formatif · Pilihan ganda' : 'Sumatif · Pilihan ganda'} · {ex.question_count} Soal • {ex.attempt_count} Pengerjaan
                                                         </div>
                                                     </button>
                                                 ))
@@ -165,8 +165,7 @@ export default function Penilaian() {
                         <div className="penilaian-detail-card">
                             <div className="detail-header">
                                 <h2>{exerciseData.exercise.title}</h2>
-                                <p>Materi: {exerciseData.exercise.material_title} · {exerciseData.exercise.exercise_type === 'formative' ? 'Sumatif (isian)' : 'Formatif (pilihan ganda)'}</p>
-                                {exerciseData.exercise.exercise_type === 'formative' && <Link className="penilaian-grade-link" to={`/dosen/materi/${exerciseData.exercise.material_id}/latihan/${exerciseData.exercise.id}`}>Periksa jawaban dan beri nilai</Link>}
+                                <p>Materi: {exerciseData.exercise.material_title} · {exerciseData.exercise.exercise_type === 'formative' ? 'Formatif (pilihan ganda)' : 'Sumatif (pilihan ganda)'}</p>
                             </div>
 
                             <div className="table-responsive">
@@ -198,7 +197,7 @@ export default function Penilaian() {
                                                     <td data-label="NIM">{student.student_nim || '-'}</td>
                                                     <td data-label="Status">
                                                         {student.attempt_id ? (
-                                                            <span className={`badge-status ${exerciseData.exercise.exercise_type === 'formative' && student.score == null ? 'pending' : 'completed'}`}>{exerciseData.exercise.exercise_type === 'formative' && student.score == null ? 'Menunggu nilai' : 'Selesai'}</span>
+                                                            <span className="badge-status completed">Selesai</span>
                                                         ) : (
                                                             <span className="badge-status pending">Belum</span>
                                                         )}
@@ -213,7 +212,7 @@ export default function Penilaian() {
                                                         ) : '-'}
                                                     </td>
                                                     <td data-label="Benar / Salah">
-                                                        {student.attempt_id && exerciseData.exercise.exercise_type !== 'formative' ? (
+                                                        {student.attempt_id ? (
                                                             <span className="stats-text">
                                                                 <span className="text-success">{student.correct_answers}</span> / <span className="text-danger">{student.wrong_answers}</span>
                                                             </span>

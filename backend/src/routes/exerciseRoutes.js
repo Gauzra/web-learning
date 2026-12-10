@@ -104,13 +104,6 @@ router.get(
     exerciseController.getExerciseAttempts
 );
 
-router.patch(
-    '/:id/attempts/:attemptId/grade',
-    authMiddleware.authenticate,
-    authMiddleware.authorize('lecturer'),
-    exerciseController.gradeFormativeAttempt
-);
-
 router.put(
     '/:id',
     authMiddleware.authenticate,

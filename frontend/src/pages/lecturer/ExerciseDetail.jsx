@@ -8,9 +8,6 @@ export default function ExerciseDetail() {
     const navigate = useNavigate();
 
     const [exercise, setExercise] = useState(null);
-    const [formativeAttempts, setFormativeAttempts] = useState([]);
-    const [gradeDrafts, setGradeDrafts] = useState({});
-    const [savingAttemptId, setSavingAttemptId] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
     const [isReparsing, setIsReparsing] = useState(false);
@@ -55,17 +52,6 @@ export default function ExerciseDetail() {
                     title: data.data.title || '',
                     description: data.data.description || ''
                 });
-
-                if (data.data.exercise_type === 'formative') {
-                    const attemptsResponse = await fetch(
-                        apiUrl(`/api/exercises/${exerciseId}/attempts`),
-                        { headers: { Authorization: `Bearer ${token}` } }
-                    );
-                    const attemptsData = await attemptsResponse.json();
-                    if (!attemptsResponse.ok) throw new Error(attemptsData.message || 'Gagal memuat jawaban isian.');
-                    setFormativeAttempts(attemptsData.data.attempts || []);
-                    setGradeDrafts(Object.fromEntries((attemptsData.data.attempts || []).map((attempt) => [attempt.attempt_id, attempt.score ?? ''])));
-                }
 
             } catch (error) {
                 console.error('Get exercise detail error:', error);
@@ -245,33 +231,6 @@ export default function ExerciseDetail() {
         }
     };
 
-    const handleSaveFormativeGrade = async (attemptId) => {
-        const token = localStorage.getItem('token');
-        const score = Number(gradeDrafts[attemptId]);
-        if (!Number.isFinite(score) || score < 0 || score > 100) {
-            setActionError('Nilai harus berupa angka dari 0 sampai 100.');
-            return;
-        }
-        setSavingAttemptId(attemptId);
-        setActionError('');
-        try {
-            const response = await fetch(apiUrl(`/api/exercises/${exerciseId}/attempts/${attemptId}/grade`), {
-                method: 'PATCH',
-                headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-                body: JSON.stringify({ score })
-            });
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.message || 'Gagal menyimpan nilai.');
-            setFormativeAttempts((previous) => previous.map((attempt) => attempt.attempt_id === attemptId
-                ? { ...attempt, score, is_graded: 1 }
-                : attempt));
-        } catch (gradeError) {
-            setActionError(gradeError.message || 'Gagal menyimpan nilai.');
-        } finally {
-            setSavingAttemptId(null);
-        }
-    };
-
     const answeredQuestionCount = exercise?.questions?.filter(
         (question) => question.correct_option
     ).length || 0;
@@ -369,15 +328,14 @@ export default function ExerciseDetail() {
                         </div>
 
                         <span className="material-chapter">
-                            {exercise.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan Ganda'}
+                            {exercise.exercise_type === 'formative' ? 'Formatif · Pilihan Ganda' : 'Sumatif · Pilihan Ganda'}
                         </span>
 
                     </div>
 
                     <div className="exercise-management-actions">
                         <span className={
-                            `exercise-publication-status ${
-                                exercise.is_published ? 'published' : 'draft'
+                            `exercise-publication-status ${exercise.is_published ? 'published' : 'draft'
                             }`
                         }>
                             {exercise.is_published ? 'Diterbitkan' : 'Draft'}
@@ -537,14 +495,10 @@ export default function ExerciseDetail() {
                         </div>
                     )}
 
-                    {exercise.exercise_type === 'formative' ? (
-                        <p className="exercise-answer-progress">Jawaban isian mahasiswa akan diperiksa dan dinilai secara manual.</p>
-                    ) : (
-                        <p className="exercise-answer-progress">
-                            Kunci jawaban diatur: {answeredQuestionCount}/
-                            {exercise.questions?.length || 0} soal
-                        </p>
-                    )}
+                    <p className="exercise-answer-progress">
+                        Kunci jawaban diatur: {answeredQuestionCount}/
+                        {exercise.questions?.length || 0} soal
+                    </p>
 
                     {exercise.questions?.length > 0 ? (
                         <div className="exercise-question-list">
@@ -561,20 +515,16 @@ export default function ExerciseDetail() {
                                         {question.question_text}
                                     </p>
 
-                                    {exercise.exercise_type === 'formative' ? (
-                                        <p className="exercise-correct-answer-status">Soal isian · diperiksa secara manual</p>
-                                    ) : <>
                                     <div className="exercise-question-options">
                                         {question.options.map((option) => (
                                             <button
                                                 type="button"
                                                 key={option.id}
-                                                className={`exercise-question-option ${
-                                                    question.correct_option ===
-                                                    option.option_key
+                                                className={`exercise-question-option ${question.correct_option ===
+                                                        option.option_key
                                                         ? 'correct'
                                                         : ''
-                                                }`}
+                                                    }`}
                                                 onClick={() =>
                                                     handleSetCorrectAnswer(
                                                         question.id,
@@ -607,13 +557,12 @@ export default function ExerciseDetail() {
                                             {question.explanation}
                                         </p>
                                     )}
-                                    </>}
                                 </article>
                             ))}
                         </div>
                     ) : (
                         <div className="material-empty">
-                            Soal belum berhasil dikenali dari dokumen. Gunakan format <strong>1. Pertanyaan</strong>{exercise.exercise_type === 'formative' ? ' tanpa opsi jawaban.' : ' dengan lima opsi A. sampai E.'}
+                            Soal belum berhasil dikenali dari dokumen. Gunakan format <strong>1. Pertanyaan</strong> dengan lima opsi A. sampai E.
                             <br />
                             <button
                                 type="button"
@@ -627,43 +576,6 @@ export default function ExerciseDetail() {
                     )}
 
                 </section>
-
-                {exercise.exercise_type === 'formative' && (
-                    <section className="material-section">
-                        <div className="material-section-header">
-                            <div><span>PENILAIAN SUMATIF</span><h2>Jawaban Mahasiswa</h2></div>
-                            <span>{formativeAttempts.length} pengumpulan</span>
-                        </div>
-                        {actionError && <div className="exercise-action-error">{actionError}</div>}
-                        {formativeAttempts.length === 0 ? (
-                            <div className="material-empty">Belum ada mahasiswa yang mengumpulkan jawaban.</div>
-                        ) : (
-                            <div className="formative-submissions">
-                                {formativeAttempts.map((attempt) => (
-                                    <article className="formative-submission" key={attempt.attempt_id}>
-                                        <div className="formative-submission-header">
-                                            <div><strong>{attempt.student_name}</strong><span>{attempt.student_email}</span></div>
-                                            <span className={`formative-grade-status ${attempt.is_graded ? 'graded' : ''}`}>{attempt.is_graded ? `Dinilai · ${attempt.score}` : 'Menunggu penilaian'}</span>
-                                        </div>
-                                        <div className="formative-answer-list">
-                                            {(attempt.answers || []).map((answer) => (
-                                                <div key={answer.question_id} className="formative-answer-item">
-                                                    <strong>Soal {answer.question_number}. {answer.question_text}</strong>
-                                                    <p>{answer.answer_text || 'Tidak dijawab'}</p>
-                                                </div>
-                                            ))}
-                                        </div>
-                                        <div className="formative-grade-controls">
-                                            <label htmlFor={`grade-${attempt.attempt_id}`}>Nilai (0–100)</label>
-                                            <input id={`grade-${attempt.attempt_id}`} type="number" min="0" max="100" value={gradeDrafts[attempt.attempt_id] ?? ''} onChange={(event) => setGradeDrafts((previous) => ({ ...previous, [attempt.attempt_id]: event.target.value }))} />
-                                            <button type="button" className="exercise-publication-button" onClick={() => handleSaveFormativeGrade(attempt.attempt_id)} disabled={savingAttemptId === attempt.attempt_id}>{savingAttemptId === attempt.attempt_id ? 'Menyimpan...' : 'Simpan Nilai'}</button>
-                                        </div>
-                                    </article>
-                                ))}
-                            </div>
-                        )}
-                    </section>
-                )}
 
             </div>
 

@@ -89,7 +89,7 @@ CREATE TABLE exercises (
 );
 -- =====================================================
 -- QUESTIONS
--- Soal pilihan ganda sumatif atau isian formatif hasil parsing file
+-- Soal pilihan ganda (formatif dan sumatif) hasil parsing file
 -- =====================================================
 CREATE TABLE questions (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

@@ -33,7 +33,7 @@ export default function MaterialDetail() {
     const [exerciseForm, setExerciseForm] = useState({
         title: '',
         description: '',
-        exercise_type: 'summative',
+        exercise_type: 'formative',
         file: null
     });
 
@@ -492,7 +492,7 @@ export default function MaterialDetail() {
 
         const exerciseType = ['formative', 'summative'].includes(exerciseForm.exercise_type)
             ? exerciseForm.exercise_type
-            : 'summative';
+            : 'formative';
         formData.append('exercise_type', exerciseType);
 
         formData.append(
@@ -529,7 +529,7 @@ export default function MaterialDetail() {
             setExerciseForm({
                 title: '',
                 description: '',
-                exercise_type: 'summative',
+                exercise_type: 'formative',
                 file: null
             });
 
@@ -958,7 +958,7 @@ export default function MaterialDetail() {
                                         </strong>
 
                                         <span>
-                                            {exercise.exercise_type === 'formative' ? 'Sumatif · Isian' : 'Formatif · Pilihan ganda'}
+                                            {exercise.exercise_type === 'formative' ? 'Formatif · Pilihan ganda' : 'Sumatif · Pilihan ganda'}
                                             {' · '}{exercise.question_count || 0} Soal
                                         </span>
 
@@ -1304,15 +1304,15 @@ export default function MaterialDetail() {
 
                                     <select
                                         id="exercise-type"
-                                        value={['formative', 'summative'].includes(exerciseForm.exercise_type) ? exerciseForm.exercise_type : 'summative'}
+                                        value={['formative', 'summative'].includes(exerciseForm.exercise_type) ? exerciseForm.exercise_type : 'formative'}
                                         onChange={(event) => setExerciseForm((previous) => ({ ...previous, exercise_type: event.target.value }))}
                                     >
-                                        <option value="summative">Formatif — Pilihan Ganda</option>
-                                        <option value="formative">Sumatif — Isian</option>
+                                        <option value="formative">Formatif — Pilihan Ganda</option>
+                                        <option value="summative">Sumatif — Pilihan Ganda</option>
                                     </select>
 
                                     <p className="exercise-form-help">
-                                        Formatif memakai soal pilihan ganda A–E. Sumatif memakai dokumen berisi soal isian bernomor tanpa opsi.
+                                        Baik penilaian formatif maupun sumatif menggunakan soal pilihan ganda A–E dengan penilaian otomatis.
                                     </p>
 
                                 </div>
